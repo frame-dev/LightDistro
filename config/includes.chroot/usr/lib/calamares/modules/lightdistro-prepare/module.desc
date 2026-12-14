@@ -1,0 +1,5 @@
+---
+type: job
+name: lightdistro-prepare
+interface: python
+script: main.py

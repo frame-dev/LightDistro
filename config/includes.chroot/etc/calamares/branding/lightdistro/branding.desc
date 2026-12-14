@@ -1,0 +1,28 @@
+---
+componentName: lightdistro
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,640px
+windowPlacement: center
+strings:
+  productName: LightDistro
+  shortProductName: LightDistro
+  version: '1.0'
+  shortVersion: '1.0'
+  versionedName: LightDistro 1.0
+  shortVersionedName: LightDistro 1.0
+  bootloaderEntryName: LightDistro
+images:
+  productLogo: logo.svg
+  productIcon: logo.svg
+  productWelcome: logo.svg
+style:
+  SidebarBackground: '#162e38'
+  SidebarText: '#edf7f5'
+  SidebarTextCurrent: '#90efd1'
+  SidebarBackgroundCurrent: '#234852'
+sidebar: widget
+navigation: widget
+slideshow: show.qml
+slideshowAPI: 2

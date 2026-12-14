@@ -1,0 +1,12 @@
+# Calamares recommends these, but an offline installer requires them.
+squashfs-tools
+dosfstools
+e2fsprogs
+parted
+rsync
+# Live-config needs user-setup to create the temporary live desktop account.
+user-setup
+live-tools
+eject
+console-setup
+zstd

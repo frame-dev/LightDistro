@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+command -v docker >/dev/null || { echo 'Install and start Docker Desktop (or Docker Engine on Linux).'; exit 1; }
+docker info >/dev/null 2>&1 || { echo 'Start Docker before building.'; exit 1; }
+mkdir -p artifacts
+# Kernel compilation uses the host architecture with a cross compiler.
+docker build -f builder/Dockerfile.kernel -t lightdistro-kernel-builder .
+docker volume create lightdistro-kernel >/dev/null
+docker run --rm -e JOBS="${JOBS:-4}" -e KERNEL_VERSION="${KERNEL_VERSION:-}" \
+    -v lightdistro-kernel:/kernel -v "$PWD/artifacts:/output" \
+    -v "$PWD/scripts:/scripts:ro" lightdistro-kernel-builder /scripts/build-kernel.sh
+# Live-build needs a Linux kernel and mounts; privileged container contains only build paths.
+docker build --platform linux/amd64 -f builder/Dockerfile -t lightdistro-live-builder .
+docker volume create lightdistro-live >/dev/null
+docker run --rm --privileged --platform linux/amd64 \
+    -v lightdistro-live:/build -v "$PWD:/project:ro" -v "$PWD/artifacts:/output" \
+    lightdistro-live-builder /project/scripts/build-live.sh
+printf '\nCreated %s/artifacts/LightDistro-amd64.iso\n' "$PWD"

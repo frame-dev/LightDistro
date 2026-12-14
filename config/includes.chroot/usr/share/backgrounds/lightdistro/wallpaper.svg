@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101d2a"/><stop offset="1" stop-color="#162e38"/></linearGradient><linearGradient id="leaf"><stop stop-color="#90efd1"/><stop offset="1" stop-color="#31afbc"/></linearGradient></defs>
+<path fill="url(#bg)" d="M0 0h1920v1080H0z"/>
+<path d="M1040 150Q1510 180 1480 640Q1030 710 1040 150Z" fill="url(#leaf)" opacity=".13"/>
+<path d="M1120 550L1390 280" stroke="#73dac7" stroke-width="2" opacity=".3"/>
+<path d="M300 404Q468 410 454 574Q288 602 300 404Z" fill="url(#leaf)"/>
+<path d="M318 570L423 442" stroke="#15333c" stroke-width="7" fill="none"/>
+<text x="300" y="686" fill="#edf7f5" font-family="sans-serif" font-size="72" font-weight="300">LightDistro</text>
+<text x="305" y="734" fill="#9fbabf" font-family="sans-serif" font-size="24" letter-spacing="5">LESS WEIGHT. MORE ROOM.</text>
+</svg>

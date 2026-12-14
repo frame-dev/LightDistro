@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Authentication Agent
+Exec=/usr/libexec/polkit-mate-authentication-agent-1
+OnlyShowIn=XFCE;
+NoDisplay=true

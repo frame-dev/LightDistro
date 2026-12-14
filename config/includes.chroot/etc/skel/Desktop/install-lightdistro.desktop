@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install LightDistro
+Comment=Install LightDistro on your hard drive
+Exec=/usr/local/bin/install-lightdistro
+Icon=system-software-install
+Terminal=false
+Categories=System;

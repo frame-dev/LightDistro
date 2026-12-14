@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+# Keep distro identity independent of Debian's packaged /usr/lib/os-release.
+rm -f /etc/os-release
+cat > /etc/os-release <<'OS'
+PRETTY_NAME="LightDistro 1.0"
+NAME="LightDistro"
+VERSION_ID="1.0"
+VERSION="1.0 (Feather)"
+ID=lightdistro
+ID_LIKE=debian
+DEBIAN_CODENAME=trixie
+OS
+printf 'LightDistro 1.0 \\n \\l\n' > /etc/issue
+systemctl enable NetworkManager lightdm
+systemctl set-default graphical.target
+systemctl disable systemd-networkd.service 2>/dev/null || true
+# Mark sudo explicitly installed so offline installer cleanup cannot autoremove it.
+apt-mark manual sudo initramfs-tools linux-base
+# Keep live autologin under live-config's control; installed sessions require login.
+printf 'en_US.UTF-8 UTF-8\n' > /etc/locale.gen
+locale-gen
+# A custom kernel can be configured before initramfs-tools in a fresh chroot.
+# Triggers only update existing images, so explicitly create the first one.
+for image in /boot/vmlinuz-*lightdistro; do
+    release=${image#/boot/vmlinuz-}
+    if [ ! -f "/boot/initrd.img-$release" ]; then
+        update-initramfs -c -k "$release"
+    fi
+done
+# Fail the image build rather than ship an unbootable custom kernel.
+test -n "$(find /boot -name 'vmlinuz-*lightdistro' -print -quit)"
+test -n "$(find /boot -name 'initrd.img-*lightdistro' -print -quit)"
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+rm -f /usr/share/applications/calamares-install-debian.desktop
+mkdir -p /usr/share/images/desktop-base
+update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background /usr/share/backgrounds/lightdistro/wallpaper.svg 90

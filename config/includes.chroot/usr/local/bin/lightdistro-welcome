@@ -1,0 +1,51 @@
+#!/usr/bin/python3
+"""Welcome to the live desktop. No elevated privileges or shell commands here."""
+from pathlib import Path
+import subprocess
+import gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk
+
+class Welcome(Gtk.Window):
+    def __init__(self):
+        super().__init__(title='Welcome to LightDistro')
+        self.set_default_size(620, 440)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.connect('destroy', Gtk.main_quit)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        box.set_border_width(36)
+        self.add(box)
+        title = Gtk.Label()
+        title.set_markup('<span size="26000" weight="bold">A lighter place to start.</span>')
+        title.set_xalign(0)
+        box.pack_start(title, False, False, 0)
+        body = Gtk.Label(label='Welcome to LightDistro. Try the desktop from your USB,\nor install it on your computer with a guided installer.')
+        body.set_xalign(0)
+        box.pack_start(body, False, False, 0)
+        for text, command in [
+            ('Install LightDistro…', ['/usr/local/bin/install-lightdistro']),
+            ('Connect to Wi-Fi / network', ['nm-connection-editor']),
+            ('Open the web browser', ['firefox-esr']),
+        ]:
+            button = Gtk.Button(label=text)
+            button.connect('clicked', self.launch, command)
+            box.pack_start(button, False, False, 0)
+        note = Gtk.Label(label='Installation works offline. Review the disk changes carefully\nbefore confirming; erasing a disk deletes its existing files.')
+        note.set_xalign(0)
+        box.pack_end(note, False, False, 0)
+
+    def launch(self, _button, command):
+        try:
+            subprocess.Popen(command)
+        except OSError as error:
+            dialog = Gtk.MessageDialog(transient_for=self, flags=0,
+                message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.CLOSE,
+                text='Could not open this application')
+            dialog.format_secondary_text(str(error))
+            dialog.run()
+            dialog.destroy()
+
+if __name__ == '__main__':
+    if 'boot=live' in Path('/proc/cmdline').read_text().split():
+        Welcome().show_all()
+        Gtk.main()

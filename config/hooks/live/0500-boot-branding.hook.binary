@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+for config in isolinux/*.cfg boot/grub/*.cfg; do
+    [ -f "$config" ] || continue
+    sed -i -e 's/Debian GNU\/Linux/LightDistro/g' -e 's/Debian Live/LightDistro Live/g' "$config"
+done

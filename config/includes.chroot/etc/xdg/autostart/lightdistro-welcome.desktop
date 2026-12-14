@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to LightDistro
+Exec=/usr/local/bin/lightdistro-welcome
+Icon=distributor-logo
+Terminal=false
+OnlyShowIn=XFCE;
