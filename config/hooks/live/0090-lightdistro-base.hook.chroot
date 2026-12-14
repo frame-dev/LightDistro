@@ -30,16 +30,41 @@ install_zsh_source https://github.com/ohmyzsh/ohmyzsh.git \
 install_zsh_source https://github.com/zsh-users/zsh-autosuggestions.git \
     85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5 "$omz/custom/plugins/zsh-autosuggestions"
 
-# Exercise the same interactive startup that new users get, with a temporary home.
+# Exercise interactive startup without root's write access to the framework.
 zsh -n /etc/skel/.zshrc
-cp /etc/skel/.zshrc "$work/.zshrc"
-HOME="$work" ZDOTDIR="$work" TERM=xterm-256color zsh -ic '
-    [[ $ZSH_THEME == simple && $PROMPT == *git_prompt_info* ]] &&
-    (( $+functions[_zsh_autosuggest_start] ))
+chmod 0711 "$work"
+install -d -m 0700 -o nobody "$work/home"
+cp -a /etc/skel/. "$work/home/"
+chown -R nobody "$work/home"
+cd /
+runuser -u nobody -- env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$work/home" \
+    USER=nobody LOGNAME=nobody SHELL=/usr/bin/zsh LANG=C.UTF-8 TERM=xterm-256color zsh -lic '
+    fail() { print -ru2 -- "LightDistro Zsh check: $*"; exit 1; }
+    [[ $ZSH_THEME == simple ]] || fail "expected simple, got ${ZSH_THEME:-no theme}"
+    [[ $PROMPT == *git_prompt_info* ]] || fail "simple prompt missing: $PROMPT"
+    (( $+functions[git_prompt_info] )) || fail "Oh My Zsh Git helper missing"
+    [[ -w $ZSH_CACHE_DIR && -d $ZSH_CACHE_DIR/completions ]] ||
+        fail "missing or unwritable cache: $ZSH_CACHE_DIR"
+    (( $+functions[_zsh_autosuggest_strategy_history] )) || fail "autosuggestions plugin missing"
+    (( ${precmd_functions[(Ie)_zsh_autosuggest_start]} )) || fail "autosuggestions startup hook missing"
+
+    # With zsh -c there is no next prompt. History searches start before
+    # the current event, so advance past the command we want to suggest.
+    builtin print -s -- "echo lightdistro-suggestion"
+    builtin print -s -- "pwd"
+    pattern="echo lightdistro-sug*"
+    [[ ${history[(r)$pattern]} == "echo lightdistro-suggestion" ]] ||
+        fail "test command missing from searchable history"
+    _zsh_autosuggest_strategy_history "echo lightdistro-sug"
+    [[ $suggestion == "echo lightdistro-suggestion" ]] ||
+        fail "unexpected history suggestion: ${suggestion:-none}"
+    print -r -- "LightDistro Zsh check passed: simple theme and history autosuggestions"
 '
 
 # Detect an unexpected Java alternative before packaging the desktop.
 fastfetch --version
+htop --version
+git --version
 javac -version | grep -E '^javac 25([.]|$)'
 mvn --version | grep -E 'Java version: 25([.,]|$)'
 

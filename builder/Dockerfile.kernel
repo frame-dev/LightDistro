@@ -1,4 +1,5 @@
-FROM debian:trixie
+ARG DEBIAN_IMAGE=debian:trixie
+FROM ${DEBIAN_IMAGE}
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl python3 build-essential gcc-x86-64-linux-gnu \

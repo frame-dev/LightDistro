@@ -5,7 +5,9 @@ param(
     [int] $Jobs = $(if ($env:JOBS) { $env:JOBS } else { 4 }),
     [ValidatePattern('^([0-9]+\.[0-9]+(\.[0-9]+)?)?$')]
     [string] $KernelVersion = $env:KERNEL_VERSION,
+    [string] $DebianImage = $env:LIGHTDISTRO_DEBIAN_IMAGE,
     [switch] $Wsl,
+    [switch] $Both,
     [switch] $InstallWsl,
     [switch] $NoPause
 )
@@ -105,6 +107,33 @@ function Invoke-Docker {
     if ($LASTEXITCODE -ne 0) { throw "docker $($args[0]) failed (exit $LASTEXITCODE)." }
 }
 
+function Invoke-DockerBuild {
+    if ($DebianImage) {
+        Invoke-Docker build --build-arg "DEBIAN_IMAGE=$DebianImage" @args
+        return
+    }
+
+    # BuildKit reports progress on stderr. Stream it and inspect only the
+    # registry failure, so an unrelated HTTP 429 in a RUN step is not retried.
+    $rateLimited = $false
+    $ErrorActionPreference = 'Continue'
+    & $docker build @args 2>&1 | ForEach-Object {
+        $line = "$_"
+        Write-Host $line
+        if ($line -match '(registry-1\.docker\.io/v2/library/debian/|docker\.io/library/debian:trixie|auth\.docker\.io/token).*(429\b|too many requests|toomanyrequests|pull rate limit)') {
+            $rateLimited = $true
+        }
+    }
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = 'Stop'
+    if ($code -eq 0) { return }
+    if (!$rateLimited) { throw "docker build failed (exit $code)." }
+
+    $script:DebianImage = 'public.ecr.aws/docker/library/debian:trixie'
+    Write-Warning "Docker Hub rate limited Debian. Using $DebianImage for the rest of this build."
+    Invoke-Docker build --build-arg "DEBIAN_IMAGE=$DebianImage" @args
+}
+
 function Install-LightDistroFonts {
     param([string] $Package)
     # Windows Terminal renders WSL text on the host. Use only the four Hack
@@ -146,22 +175,11 @@ function Install-LightDistroFonts {
 function Invoke-WslPackage {
     $package = Join-Path $outputDir 'LightDistro.wsl'
     if ($InstallWsl) { Initialize-Wsl -MinimumVersion '2.4.4' }
-    if ($Wsl -or !(Test-Path -LiteralPath $package -PathType Leaf)) {
+    if ($Wsl -or $Both -or !(& "$PSScriptRoot/test-wsl-package.ps1" -Package $package)) {
         Initialize-Docker
-        Write-Host 'Building LightDistro for WSL 2...'
-        Invoke-Docker build --platform linux/amd64 -f builder/Dockerfile.wsl --output 'type=local,dest=artifacts' .
-    }
-    $checksum = (Get-Content -Raw -LiteralPath "$package.sha256").Trim()
-    $stream = [IO.File]::OpenRead($package)
-    $sha256 = [Security.Cryptography.SHA256]::Create()
-    try {
-        $digest = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '')
-    } finally {
-        $stream.Dispose()
-        $sha256.Dispose()
-    }
-    if ($checksum -ne "$digest  LightDistro.wsl") {
-        throw 'Invalid WSL package checksum. Rebuild with build.cmd -Wsl.'
+        Write-Host "Building LightDistro for WSL 2 from $root..."
+        Invoke-DockerBuild --platform linux/amd64 -f builder/Dockerfile.wsl --output 'type=local,dest=artifacts' .
+        if (!(& "$PSScriptRoot/test-wsl-package.ps1" -Package $package)) { throw 'WSL build inputs changed. Rebuild with build.cmd -Wsl.' }
     }
     Write-Host "Verified $package" -ForegroundColor Green
     if ($InstallWsl) {
@@ -180,19 +198,20 @@ try {
     if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Run this launcher on 64-bit Intel/AMD Windows.' }
     $docker = (Get-Command docker.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     [IO.Directory]::CreateDirectory($outputDir) | Out-Null
-    if ($Wsl -or $InstallWsl) {
+    if ($Both -and ($Wsl -or $InstallWsl)) { throw 'Use -Both alone to build both images without installing.' }
+    if ($Wsl -or $InstallWsl -or $Both) {
         Invoke-WslPackage
-        exit 0
+        if (!$Both) { exit 0 }
     }
     Initialize-Docker
 
     Write-Host "[1/3] Building the Linux kernel with $Jobs jobs..."
-    Invoke-Docker build -f builder/Dockerfile.kernel -t lightdistro-kernel-builder .
+    Invoke-DockerBuild -f builder/Dockerfile.kernel -t lightdistro-kernel-builder .
     Invoke-Docker run --rm -e "JOBS=$Jobs" -e "KERNEL_VERSION=$KernelVersion" `
         -v lightdistro-kernel:/kernel -v "${outputDir}:/output" lightdistro-kernel-builder /scripts/build-kernel.sh
 
     Write-Host '[2/3] Building the LightDistro live ISO...'
-    Invoke-Docker build --platform linux/amd64 -f builder/Dockerfile -t lightdistro-live-builder .
+    Invoke-DockerBuild --platform linux/amd64 -f builder/Dockerfile -t lightdistro-live-builder .
     Invoke-Docker run --rm --privileged --platform linux/amd64 `
         -v lightdistro-live:/build -v "${outputDir}:/output" lightdistro-live-builder /project/scripts/build-live.sh
 

@@ -17,7 +17,7 @@ Both legacy BIOS and x86-64 UEFI boot are intended. Start the USB in the same fi
 ## Run LightDistro in WSL 2
 
 Double-click **`install-wsl.cmd`** on 64-bit Intel/AMD Windows. It checks WSL,
-builds the package with Docker if missing, verifies its SHA-256 checksum and
+builds the package with Docker if missing or stale, verifies its SHA-256 checksum and
 registers **LightDistro** under its own name. If Windows requires a restart,
 reboot and run the same launcher again. Choose a Linux username and password
 on first launch. The account uses Zsh and can run commands with `sudo`.
@@ -30,20 +30,44 @@ Start it again from Windows Terminal or PowerShell with `wsl -d LightDistro`.
 Existing distributions stay in place. The installer does not replace an
 existing LightDistro registration.
 
-This edition uses the WSL 2 kernel and WSL init. It includes Fastfetch, htop, Git, Maven
+This edition uses the WSL 2 kernel with systemd enabled. It includes Fastfetch, htop, Git, Maven
 and OpenJDK 25. With WSLg, launch `thunar`, `mousepad` or `xfce4-terminal`
 as individual windows. For a full Xfce desktop session, use the ISO.
 
 ### Build a portable WSL package
 
 Run `.\build.cmd -Wsl` on Windows or `./build.sh --wsl` on Linux/macOS
-with Docker BuildKit. This creates `artifacts/LightDistro.wsl` and
-`artifacts/LightDistro.wsl.sha256` without building the ISO. Rebuild after
-changing the sources. On another PC with [WSL 2.4.4 or newer](https://learn.microsoft.com/windows/wsl/build-custom-distro),
+with Docker BuildKit. This creates `artifacts/LightDistro.wsl`, its SHA-256 checksum
+and `LightDistro.wsl.inputs` without building the ISO. The Windows launcher uses
+the input hashes to detect changes to the packages, shell setup and WSL files.
+On another PC with [WSL 2.4.4 or newer](https://learn.microsoft.com/windows/wsl/build-custom-distro),
 install the package directly without Docker from the folder containing it.
 
 ```powershell
 wsl --install --from-file .\LightDistro.wsl --name LightDistro --version 2
+```
+
+## Refresh both editions on Windows
+
+Run `.\build.cmd -Both` from the checkout you edited. It builds WSL first, then
+the ISO, and prints the verified paths. In VMware, select that exact ISO in
+the CD/DVD settings and boot from it. A different checkout's `artifacts`
+directory and an existing virtual hard disk still contain the old system.
+
+If Docker Hub returns HTTP 429 while resolving Debian, the Windows launcher
+retries once using Amazon ECR Public and keeps that registry for the remaining
+stages. To select it from the start, run
+`.\build.cmd -Both -DebianImage public.ecr.aws/docker/library/debian:trixie`.
+You can also set `LIGHTDISTRO_DEBIAN_IMAGE` on Windows, Linux or macOS to a
+trusted Debian Trixie image. An explicit choice disables automatic fallback.
+
+Rebuilding leaves existing WSL registrations and home directories unchanged.
+To test the new defaults alongside an existing LightDistro installation, use
+a free registration name and create a new Linux user when prompted.
+
+```powershell
+wsl --install --from-file .\artifacts\LightDistro.wsl --name LightDistro-Test --version 2
+wsl -d LightDistro-Test
 ```
 
 ## Build the ISO
@@ -129,6 +153,11 @@ Xfce Terminal uses Hack. Both images include Hack and Powerline Symbols.
 The shared build hook fetches pinned GitHub revisions into `/usr/local/share/oh-my-zsh`.
 Shell startup works offline and automatic framework updates are disabled. Customize
 `~/.zshrc` per account. Rebuild the images to apply changes to the bundled versions.
+
+Both builds test the prompt and a history suggestion as an unprivileged user.
+They compare the packaged `/etc/skel/.zshrc` with the source file and check the
+packaged dpkg database against `config/package-lists/common.list.chroot`.
+The ISO also checks the desktop, installer and VirtualBox packages.
 
 ### VMware and VirtualBox guests
 

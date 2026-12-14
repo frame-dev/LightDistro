@@ -12,6 +12,11 @@ unsquashfs -cat /tmp/root.squashfs etc/calamares/settings.conf | grep -q "brandi
 unsquashfs -cat /tmp/root.squashfs etc/calamares/modules/users.conf | grep -Eq '^[[:space:]]+shell: /usr/bin/zsh$'
 unsquashfs -cat /tmp/root.squashfs etc/adduser.conf | grep -Fxq 'DSHELL=/usr/bin/zsh'
 unsquashfs -cat /tmp/root.squashfs etc/default/useradd | grep -Fxq 'SHELL=/usr/bin/zsh'
+unsquashfs -cat /tmp/root.squashfs etc/skel/.zshrc | cmp - /project/config/includes.chroot/etc/skel/.zshrc
+unsquashfs -cat /tmp/root.squashfs var/lib/dpkg/status > /tmp/dpkg-status
+printf '%s\n' virtualbox-guest-utils virtualbox-guest-x11 > /tmp/guest-packages
+/project/scripts/check-packages.sh /tmp/dpkg-status /project/config/package-lists/*.list.chroot \
+    /project/config/package-lists/*.list.chroot_live /tmp/guest-packages
 unsquashfs -cat /tmp/root.squashfs etc/ssl/certs/ca-certificates.crt | grep "BEGIN CERTIFICATE" >/dev/null
 unsquashfs -ll /tmp/root.squashfs > /tmp/files
 for required in usr/bin/calamares usr/bin/pkexec usr/sbin/grub-install \
@@ -27,6 +32,7 @@ for required in usr/bin/calamares usr/bin/pkexec usr/sbin/grub-install \
     usr/share/fonts/opentype/PowerlineSymbols.otf usr/share/fonts/truetype/hack/Hack-Regular.ttf \
     etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml \
     usr/local/share/oh-my-zsh/oh-my-zsh.sh usr/local/share/oh-my-zsh/themes/simple.zsh-theme \
+    usr/local/share/oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh \
     usr/local/share/oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
     usr/bin/vmtoolsd usr/sbin/VBoxService usr/bin/VBoxClient \
     etc/apt/sources.list.d/lightdistro-virtualbox.sources \
@@ -37,15 +43,6 @@ for required in usr/bin/calamares usr/bin/pkexec usr/sbin/grub-install \
     usr/local/bin/lightdistro-welcome usr/lib/calamares/modules/lightdistro-finish/main.py; do
     grep -Fq "squashfs-root/$required" /tmp/files || {
         echo "Missing ISO file: /$required" >&2
-        exit 1
-    }
-done
-for package in openjdk-25-jdk open-vm-tools-desktop virtualbox-guest-utils virtualbox-guest-x11 \
-    firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek \
-    network-manager wpasupplicant wireless-regdb bluez libspa-0.2-bluetooth wireplumber \
-    lightdm-gtk-greeter lightdm-gtk-greeter-settings; do
-    grep -Eq "^${package}(:amd64)?[[:space:]]" packages.txt || {
-        echo "Missing desktop package: $package" >&2
         exit 1
     }
 done
