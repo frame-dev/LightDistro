@@ -1,0 +1,57 @@
+#!/bin/sh
+set -eu
+# Shared login defaults and branding for the ISO and WSL images.
+test -x /usr/bin/zsh
+grep -Fxq /usr/bin/zsh /etc/shells || add-shell /usr/bin/zsh
+sed -i '/^[[:space:]]*DSHELL[[:space:]]*=/d' /etc/adduser.conf
+printf '\nDSHELL=/usr/bin/zsh\n' >> /etc/adduser.conf
+useradd -D -s /usr/bin/zsh
+test -s /usr/share/fonts/opentype/PowerlineSymbols.otf
+fc-list -f '%{family}\n' ':charset=e0b0' | grep -Fxq Hack
+# The simple theme uses check and cross marks for Git status.
+for glyph in 2714 2717; do
+    test -n "$(fc-list ":charset=$glyph")"
+done
+
+# Fetch exact upstream revisions once per image. Ship the files and licenses
+# without Git metadata, per-user clones or a first-login download.
+omz=/usr/local/share/oh-my-zsh
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+git init --quiet --bare "$work/repo"
+install_zsh_source() {
+    git -C "$work/repo" fetch --quiet --no-tags --depth=1 "$1" "$2"
+    git -C "$work/repo" -c tar.umask=0022 archive --format=tar --output="$work/source.tar" "$2"
+    install -d -m 0755 "$3"
+    tar -xf "$work/source.tar" -C "$3"
+}
+install_zsh_source https://github.com/ohmyzsh/ohmyzsh.git \
+    119916dfc2629d3878b9b7ab33282249ac1856e1 "$omz"
+install_zsh_source https://github.com/zsh-users/zsh-autosuggestions.git \
+    85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5 "$omz/custom/plugins/zsh-autosuggestions"
+
+# Exercise the same interactive startup that new users get, with a temporary home.
+zsh -n /etc/skel/.zshrc
+cp /etc/skel/.zshrc "$work/.zshrc"
+HOME="$work" ZDOTDIR="$work" TERM=xterm-256color zsh -ic '
+    [[ $ZSH_THEME == simple && $PROMPT == *git_prompt_info* ]] &&
+    (( $+functions[_zsh_autosuggest_start] ))
+'
+
+# Detect an unexpected Java alternative before packaging the desktop.
+fastfetch --version
+javac -version | grep -E '^javac 25([.]|$)'
+mvn --version | grep -E 'Java version: 25([.,]|$)'
+
+# Keep distro identity independent of Debian's packaged /usr/lib/os-release.
+rm -f /etc/os-release
+cat > /etc/os-release <<'OS'
+PRETTY_NAME="LightDistro 1.0"
+NAME="LightDistro"
+VERSION_ID="1.0"
+VERSION="1.0 (Feather)"
+ID=lightdistro
+ID_LIKE=debian
+DEBIAN_CODENAME=trixie
+OS
+printf 'LightDistro 1.0 \\n \\l\n' > /etc/issue

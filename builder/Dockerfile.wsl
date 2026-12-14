@@ -1,0 +1,37 @@
+FROM debian:trixie AS distro
+COPY config/package-lists/common.list.chroot /tmp/common.list
+RUN sed -i 's/\r$//' /tmp/common.list && apt-get update && \
+    DEBIAN_FRONTEND=noninteractive xargs -a /tmp/common.list apt-get install -y --no-install-recommends \
+        passwd procps iproute2 less nano curl dbus-bin dbus-x11 && \
+    rm -rf /var/lib/apt/lists/* /tmp/common.list
+
+COPY config/hooks/live/0090-lightdistro-base.hook.chroot /tmp/setup-base
+COPY config/includes.chroot/etc/skel/.zshrc /etc/skel/.zshrc
+COPY config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/
+COPY wsl/terminal-profile.json /usr/lib/wsl/
+COPY wsl/wsl.conf wsl/wsl-distribution.conf /etc/
+COPY wsl/lightdistro-first-run /usr/local/sbin/
+RUN sed -i 's/\r$//' /tmp/setup-base /etc/skel/.zshrc /etc/wsl*.conf /usr/local/sbin/lightdistro-first-run && \
+    chmod 0644 /etc/skel/.zshrc /etc/wsl*.conf /usr/lib/wsl/terminal-profile.json /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml && \
+    chmod 0755 /usr/local/sbin/lightdistro-first-run && \
+    sh /tmp/setup-base && rm /tmp/setup-base && \
+    bash -n /usr/local/sbin/lightdistro-first-run && ! getent passwd 1000 && \
+    getent group sudo && git --version && htop --version && \
+    rm -f /etc/machine-id /var/lib/dbus/machine-id
+
+# Pack the stopped root filesystem so no builder mounts or runtime files leak in.
+FROM debian:trixie AS pack
+RUN --mount=type=bind,from=distro,source=/,target=/rootfs \
+    mkdir /out && cd /rootfs && \
+    tar --numeric-owner --exclude=etc/resolv.conf --exclude=etc/hosts --exclude=etc/hostname \
+        -czf /out/LightDistro.wsl * && \
+    cd /out && tar -tzf LightDistro.wsl etc/wsl.conf etc/wsl-distribution.conf \
+        usr/local/sbin/lightdistro-first-run usr/bin/zsh etc/skel/.zshrc usr/bin/fastfetch \
+        usr/lib/wsl/terminal-profile.json usr/share/fonts/truetype/hack/Hack-Regular.ttf \
+        usr/share/fonts/opentype/PowerlineSymbols.otf \
+        usr/local/share/oh-my-zsh/oh-my-zsh.sh usr/local/share/oh-my-zsh/themes/simple.zsh-theme \
+        usr/local/share/oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh && \
+    sha256sum LightDistro.wsl > LightDistro.wsl.sha256
+
+FROM scratch
+COPY --from=pack /out/ /

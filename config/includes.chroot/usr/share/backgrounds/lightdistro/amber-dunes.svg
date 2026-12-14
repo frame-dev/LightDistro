@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3840" height="2160" viewBox="0 0 1920 1080">
+<title>Amber Dunes · LightDistro</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop offset="0.000" stop-color="#7d779d"/><stop offset="0.500" stop-color="#eaa39a"/><stop offset="1.000" stop-color="#ffe491"/></linearGradient>
+<linearGradient id="back" x2="0" y2="1"><stop offset="0.000" stop-color="#f29575"/><stop offset="1.000" stop-color="#ffc977"/></linearGradient>
+<linearGradient id="sand" x2="0" y2="1"><stop offset="0.000" stop-color="#e36b54"/><stop offset="1.000" stop-color="#b54356"/></linearGradient>
+<linearGradient id="crest" x2="0" y2="1"><stop offset="0.000" stop-color="#ffca80"/><stop offset="1.000" stop-color="#f18d56"/></linearGradient>
+<linearGradient id="shade" x2="0" y2="1"><stop offset="0.000" stop-color="#a13e58"/><stop offset="1.000" stop-color="#512f57"/></linearGradient>
+<linearGradient id="near" x2="0" y2="1"><stop offset="0.000" stop-color="#813053"/><stop offset="1.000" stop-color="#352143"/></linearGradient>
+<linearGradient id="front" x2="0" y2="1"><stop offset="0.000" stop-color="#502445"/><stop offset="1.000" stop-color="#211934"/></linearGradient>
+<radialGradient id="aura"><stop stop-color="#fffbe4"/><stop offset="1" stop-color="#ffe4ac" stop-opacity="0"/></radialGradient>
+<path id="swift" d="M-38 -6Q-17 -10 0 3Q15 -15 41 -15Q17 -10 2 10L-2 10Q-16 -3 -38 -6" fill="#713e59"/>
+</defs>
+<path d="M0 0H1920V1080H0Z" fill="url(#sky)"/>
+<circle cx="1295" cy="407" r="470" fill="url(#aura)"/>
+<circle cx="1295" cy="407" r="135" fill="#fff4c5"/>
+<path fill="#fff4c5" opacity=".35" d="M804 370Q884 362 1126 366T1478 380Q1320 375 804 370ZM0 287Q274 271 517 292L617 306L0 294ZM1920 219L1505 234L1920 240Z"/>
+<g>
+<use xlink:href="#swift" transform="translate(832 274) rotate(10) scale(.76)"/>
+<use xlink:href="#swift" transform="translate(750 319) rotate(-10) scale(.42)"/>
+<use xlink:href="#swift" transform="translate(936 282) rotate(-6) scale(.38)"/>
+<use xlink:href="#swift" transform="translate(993 242) rotate(8) scale(.29)"/>
+<use xlink:href="#swift" transform="translate(698 264) rotate(14) scale(.32)"/>
+</g>
+<path fill="url(#back)" d="M0 416Q137 434 268 465C437 514 564 426 687 451S896 536 1091 523S1525 439 1634 465T1920 410V1080H0Z"/>
+<path fill="url(#crest)" d="M0 605C345 690 545 502 815 524S1173 708 1524 659L1920 635V1080H0Z"/>
+<path fill="url(#sand)" d="M0 380C444 411 493 679 1060 659C1510 643 1560 462 1920 445V1080H0Z"/>
+<path fill="url(#crest)" d="M0 380C444 411 493 679 1060 659C569 700 218 490 0 510Z"/>
+<path fill="url(#shade)" d="M1920 476C1552 525 1538 786 987 774S274 575 0 651V1080H1920Z"/>
+<path fill="url(#crest)" d="M1920 476C1552 525 1538 786 987 774Q1405 843 1719 603Q1810 515 1920 476Z"/>
+<path fill="url(#near)" d="M0 672C410 572 513 973 1215 886S1683 699 1920 724V1080H0Z"/>
+<path fill="url(#front)" d="M1920 728C1542 692 1645 1070 485 1080H1920ZM0 854Q367 881 732 1080H0Z"/>
+</svg>

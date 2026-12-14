@@ -6,3 +6,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     cpio kmod rsync dpkg-dev debhelper pahole xz-utils \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /kernel
+COPY scripts/build-kernel.sh /scripts/
+RUN sed -i 's/\r$//' /scripts/build-kernel.sh && chmod 755 /scripts/build-kernel.sh

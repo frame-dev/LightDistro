@@ -1,0 +1,75 @@
+#!/bin/bash
+set -euo pipefail
+cd /output
+sha256sum -c SHA256SUMS
+xorriso -indev LightDistro-amd64.iso -report_el_torito plain 2>&1 | tee /tmp/boot-report
+grep -q "BIOS" /tmp/boot-report
+grep -q "UEFI" /tmp/boot-report
+xorriso -osirrox on -indev LightDistro-amd64.iso \
+    -extract /live/filesystem.squashfs /tmp/root.squashfs >/dev/null 2>&1
+unsquashfs -cat /tmp/root.squashfs etc/os-release | grep -q "ID=lightdistro"
+unsquashfs -cat /tmp/root.squashfs etc/calamares/settings.conf | grep -q "branding: lightdistro"
+unsquashfs -cat /tmp/root.squashfs etc/calamares/modules/users.conf | grep -Eq '^[[:space:]]+shell: /usr/bin/zsh$'
+unsquashfs -cat /tmp/root.squashfs etc/adduser.conf | grep -Fxq 'DSHELL=/usr/bin/zsh'
+unsquashfs -cat /tmp/root.squashfs etc/default/useradd | grep -Fxq 'SHELL=/usr/bin/zsh'
+unsquashfs -cat /tmp/root.squashfs etc/ssl/certs/ca-certificates.crt | grep "BEGIN CERTIFICATE" >/dev/null
+unsquashfs -ll /tmp/root.squashfs > /tmp/files
+for required in usr/bin/calamares usr/bin/pkexec usr/sbin/grub-install \
+    usr/bin/zsh etc/skel/.zshrc usr/bin/htop usr/bin/git usr/bin/mvn usr/bin/javac \
+    usr/bin/fastfetch usr/bin/nmcli usr/bin/blueman-manager usr/sbin/rfkill \
+    usr/local/bin/lightdistro-hardware usr/local/bin/lightdistro-appearance \
+    usr/share/applications/lightdistro-hardware.desktop usr/share/applications/lightdistro-appearance.desktop \
+    etc/xdg/autostart/lightdistro-background.desktop etc/lightdm/lightdm-gtk-greeter.conf \
+    usr/share/pixmaps/lightdistro.svg usr/share/backgrounds/lightdistro/alpine-moon.svg \
+    usr/share/backgrounds/lightdistro/amber-dunes.svg usr/share/backgrounds/lightdistro/polar-silk.svg \
+    usr/share/themes/Greybird-dark/gtk-3.0/gtk.css usr/share/themes/Greybird/gtk-3.0/gtk.css \
+    usr/share/icons/Papirus-Dark/index.theme usr/share/icons/Papirus-Light/index.theme \
+    usr/share/fonts/opentype/PowerlineSymbols.otf usr/share/fonts/truetype/hack/Hack-Regular.ttf \
+    etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml \
+    usr/local/share/oh-my-zsh/oh-my-zsh.sh usr/local/share/oh-my-zsh/themes/simple.zsh-theme \
+    usr/local/share/oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+    usr/bin/vmtoolsd usr/sbin/VBoxService usr/bin/VBoxClient \
+    etc/apt/sources.list.d/lightdistro-virtualbox.sources \
+    etc/apt/preferences.d/lightdistro-virtualbox \
+    usr/bin/unsquashfs usr/sbin/mkfs.fat usr/sbin/mkfs.ext4 \
+    usr/lib/x86_64-linux-gnu/qt6/plugins/platforms/libqxcb.so \
+    usr/lib/user-setup/user-setup-apply usr/libexec/polkit-mate-authentication-agent-1 \
+    usr/local/bin/lightdistro-welcome usr/lib/calamares/modules/lightdistro-finish/main.py; do
+    grep -Fq "squashfs-root/$required" /tmp/files || {
+        echo "Missing ISO file: /$required" >&2
+        exit 1
+    }
+done
+for package in openjdk-25-jdk open-vm-tools-desktop virtualbox-guest-utils virtualbox-guest-x11 \
+    firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 firmware-mediatek \
+    network-manager wpasupplicant wireless-regdb bluez libspa-0.2-bluetooth wireplumber \
+    lightdm-gtk-greeter lightdm-gtk-greeter-settings; do
+    grep -Eq "^${package}(:amd64)?[[:space:]]" packages.txt || {
+        echo "Missing desktop package: $package" >&2
+        exit 1
+    }
+done
+version=$(python3 -c 'import json; print(json.load(open("kernel-source.json"))["version"])')
+release="$version-lightdistro"
+# Verify the kernel shipped to the installed system and the one the live DVD boots.
+unsquashfs -cat /tmp/root.squashfs "boot/config-$release" > /tmp/installed.config
+for feature in BLK_DEV_SD FUSION FUSION_SPI FUSION_SAS VMWARE_PVSCSI SATA_AHCI BLK_DEV_NVME; do
+    grep -Fxq "CONFIG_${feature}=y" /tmp/installed.config || {
+        echo "ISO kernel lacks built-in CONFIG_${feature}. Rebuild the kernel and ISO." >&2
+        exit 1
+    }
+done
+for feature in RFKILL IWLWIFI ATH11K_PCI BRCMFMAC_PCIE RTW89_8852BE MT76x2E MT7921U \
+    BT_HCIBTUSB BT_HCIBTUSB_MTK BT_HCIBTUSB_RTL BT_HCIBTUSB_BCM UHID USB_RTL8152 USB_VIDEO_CLASS; do
+    grep -Eq "^CONFIG_${feature}=[ym]$" /tmp/installed.config || {
+        echo "ISO kernel lacks CONFIG_${feature}. Rebuild the kernel and ISO." >&2
+        exit 1
+    }
+done
+cmp kernel.config /tmp/installed.config
+xorriso -osirrox on -indev LightDistro-amd64.iso \
+    -extract /live/vmlinuz /tmp/live-kernel >/dev/null 2>&1
+unsquashfs -cat /tmp/root.squashfs "boot/vmlinuz-$release" | cmp - /tmp/live-kernel
+grep -q "boot/initrd.img-$version-lightdistro" /tmp/files
+grep -q "linux-image-$version-lightdistro" packages.txt
+printf "ISO structure, boot entries, installer, desktop tools, VM guest tools and kernel checks passed.\n"

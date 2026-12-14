@@ -1,22 +1,19 @@
 #!/bin/sh
 set -eu
-# Keep distro identity independent of Debian's packaged /usr/lib/os-release.
-rm -f /etc/os-release
-cat > /etc/os-release <<'OS'
-PRETTY_NAME="LightDistro 1.0"
-NAME="LightDistro"
-VERSION_ID="1.0"
-VERSION="1.0 (Feather)"
-ID=lightdistro
-ID_LIKE=debian
-DEBIAN_CODENAME=trixie
-OS
-printf 'LightDistro 1.0 \\n \\l\n' > /etc/issue
-systemctl enable NetworkManager lightdm
+# The Fast Track keyring is installed by the normal Trixie package list.
+# Only userspace tools are needed. The custom kernel supplies the guest drivers.
+apt-get update
+apt-get install -y --no-install-recommends virtualbox-guest-utils virtualbox-guest-x11
+systemctl enable open-vm-tools.service virtualbox-guest-utils.service
+
+systemctl enable NetworkManager bluetooth.service lightdm
 systemctl set-default graphical.target
 systemctl disable systemd-networkd.service 2>/dev/null || true
-# Mark sudo explicitly installed so offline installer cleanup cannot autoremove it.
-apt-mark manual sudo initramfs-tools linux-base
+# Keep desktop tools when the offline installer removes live-only packages.
+apt-mark manual sudo initramfs-tools linux-base zsh htop fastfetch openjdk-25-jdk maven git \
+    network-manager network-manager-gnome bluez blueman pipewire-audio libspa-0.2-bluetooth \
+    fonts-hack fonts-powerline fontconfig \
+    open-vm-tools open-vm-tools-desktop xserver-xorg-video-vmware fasttrack-archive-keyring
 # Keep live autologin under live-config's control; installed sessions require login.
 printf 'en_US.UTF-8 UTF-8\n' > /etc/locale.gen
 locale-gen
@@ -34,4 +31,16 @@ test -n "$(find /boot -name 'initrd.img-*lightdistro' -print -quit)"
 rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
 rm -f /usr/share/applications/calamares-install-debian.desktop
 mkdir -p /usr/share/images/desktop-base
-update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background /usr/share/backgrounds/lightdistro/wallpaper.svg 90
+update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background /usr/share/backgrounds/lightdistro/alpine-moon.svg 90
+install -Dm644 /etc/calamares/branding/lightdistro/logo.svg /usr/share/pixmaps/lightdistro.svg
+# Check the same SVG loader used by Xfce and the greeter without an X server.
+python3 - <<'PY'
+from pathlib import Path
+import gi
+gi.require_version('GdkPixbuf', '2.0')
+from gi.repository import GdkPixbuf
+
+art = Path('/usr/share/backgrounds/lightdistro')
+for path in [*art.glob('*.svg'), Path('/usr/share/pixmaps/lightdistro.svg')]:
+    GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 224, 126, True)
+PY

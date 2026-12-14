@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=LightDistro Hardware
+Comment=Check network adapters, Bluetooth, disks and drivers
+Exec=/usr/local/bin/lightdistro-hardware
+Icon=computer
+Terminal=false
+Categories=System;HardwareSettings;
