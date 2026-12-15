@@ -35,12 +35,18 @@ class InstallerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             guest_source = 'etc/apt/sources.list.d/lightdistro-virtualbox.sources'
+<<<<<<< HEAD
             editor_source = 'etc/apt/sources.list.d/lightdistro-vscodium.sources'
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
             files = {
                 'etc/apt/sources.list': 'deb file:/run/live/medium trixie main',
                 'etc/apt/sources.list.d/debian.sources': 'duplicate',
                 guest_source: (INCLUDES / guest_source).read_text(),
+<<<<<<< HEAD
                 editor_source: (INCLUDES / editor_source).read_text(),
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
                 'home/alex/Desktop/install-lightdistro.desktop': 'installer',
                 'home/alex/Desktop/notes.txt': 'keep my work',
                 'etc/sudoers.d/live': 'temporary rule',
@@ -59,10 +65,15 @@ class InstallerTests(unittest.TestCase):
             self.assertIn('trixie-security', sources)
             self.assertIn('non-free-firmware', sources)
             self.assertNotIn('file:', sources)
+<<<<<<< HEAD
             self.assertEqual(set((root / 'etc/apt/sources.list.d').iterdir()),
                              {root / guest_source, root / editor_source})
             for path in (guest_source, editor_source):
                 self.assertEqual((root / path).read_text(), files[path])
+=======
+            self.assertEqual(list((root / 'etc/apt/sources.list.d').iterdir()), [root / guest_source])
+            self.assertEqual((root / guest_source).read_text(), files[guest_source])
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 
     def test_shell_and_desktop_defaults(self):
         packages = (ROOT / 'config/package-lists/common.list.chroot').read_text().splitlines()

@@ -35,8 +35,11 @@ version=$(cat /kernel/version)
 test -d "linux-$version" || tar -xf "linux-$version.tar.xz"
 cd "linux-$version"
 make x86_64_defconfig
+<<<<<<< HEAD
 # Keep the baseline x86-64 target for older CPUs, including AMD Bobcat.
 scripts/config --disable X86_NATIVE_CPU --enable CPU_SUP_AMD
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 # Detect VMware disks before udev or the initramfs can load modules. Workstation's
 # "lsilogic" controller uses mptspi, distinct from LSI SAS and PVSCSI.
 vm_storage=(
@@ -89,7 +92,11 @@ for flag in "${guest_drivers[@]}" "${wifi_drivers[@]}" "${bluetooth_drivers[@]}"
     VMWARE_BALLOON SCSI_MPT3SAS PCNET32 SND_ENS1371 SND_INTEL8X0 \
     VIRTIO_PCI VIRTIO_BLK VIRTIO_NET VIRTIO_CONSOLE VIRTIO_BALLOON \
     SCSI_VIRTIO DRM_VIRTIO_GPU DRM_QXL DRM_BOCHS DRM_I915 \
+<<<<<<< HEAD
     DRM_AMDGPU DRM_RADEON DRM_NOUVEAU DRM_SIMPLEDRM \
+=======
+    DRM_AMDGPU DRM_NOUVEAU DRM_SIMPLEDRM \
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     USB_STORAGE USB_UAS USB_XHCI_HCD \
     USB_EHCI_HCD USB_OHCI_HCD HID_GENERIC USB_HID I2C_HID_ACPI \
     I2C_DESIGNWARE_PLATFORM I2C_DESIGNWARE_PCI LEDS_CLASS_MULTICOLOR \
@@ -109,6 +116,7 @@ scripts/config --enable WLAN --enable WLAN_VENDOR_INTEL --enable WLAN_VENDOR_ATH
     --disable DEBUG_INFO --disable DEBUG_INFO_BTF --disable DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT \
     --enable DEBUG_INFO_NONE --disable LOCALVERSION_AUTO --set-str LOCALVERSION '-lightdistro'
 make olddefconfig
+<<<<<<< HEAD
 for feature in CPU_SUP_AMD "${vm_storage[@]}"; do
     grep -Fxq "CONFIG_${feature}=y" .config || {
         echo "Missing built-in kernel support: CONFIG_${feature}=y" >&2; exit 1;
@@ -118,12 +126,22 @@ if grep -Fxq 'CONFIG_X86_NATIVE_CPU=y' .config; then
     echo 'The distribution kernel must use the generic x86-64 target.' >&2
     exit 1
 fi
+=======
+for feature in "${vm_storage[@]}"; do
+    grep -Fxq "CONFIG_${feature}=y" .config || {
+        echo "Missing built-in storage support: CONFIG_${feature}=y" >&2; exit 1;
+    }
+done
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 # The latest kernel may rename options: fail explicitly if a boot-critical
 # feature disappears rather than silently producing an unusable image.
 for feature in MODULES BLK_DEV_INITRD DEVTMPFS SQUASHFS SQUASHFS_XZ OVERLAY_FS \
     ISO9660_FS EXT4_FS VFAT_FS EFI EFI_STUB \
     USB_STORAGE USB_XHCI_HCD VIRTIO_BLK VIRTIO_NET DRM_VIRTIO_GPU DM_CRYPT \
+<<<<<<< HEAD
     DRM_RADEON MOUSE_PS2 SERIO_I8042 ATH9K BRCMSMAC RT2800PCI \
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     RFKILL CFG80211 MAC80211 IWLWIFI IWLMVM ATH11K_PCI BRCMFMAC_PCIE \
     RTW88_8821CU RTW89_8852BE MT76x2E MT7921E MT7921U \
     BT BT_LE BT_HCIBTUSB BT_HCIBTUSB_MTK BT_HCIBTUSB_RTL BT_HCIBTUSB_BCM UHID \

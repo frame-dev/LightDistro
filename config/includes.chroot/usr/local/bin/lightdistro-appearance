@@ -14,10 +14,13 @@ ARTWORK = {
 STYLES = {
     'Dark': ('Greybird-dark', 'Papirus-Dark'),
     'Light': ('Greybird', 'Papirus-Light'),
+<<<<<<< HEAD
     'Arc Dark': ('Arc-Dark', 'Papirus-Dark'),
     'Arc Light': ('Arc', 'Papirus-Light'),
     'Yaru Dark': ('Yaru-dark', 'Papirus-Dark'),
     'Yaru Light': ('Yaru', 'Papirus-Light'),
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 }
 
 
@@ -75,6 +78,7 @@ def main():
             status.set_text(f'Could not apply {name}. {error}')
 
     box.add(Gtk.Label(label='Windows and icons', xalign=0))
+<<<<<<< HEAD
     styles = Gtk.Grid(row_spacing=6, column_spacing=12, column_homogeneous=True)
     box.add(styles)
     for index, (name, (theme, icons)) in enumerate(STYLES.items()):
@@ -82,6 +86,15 @@ def main():
         button.set_tooltip_text(f'{theme} · {icons}')
         button.connect('clicked', choose, apply_style, name)
         styles.attach(button, index % 2, index // 2, 1, 1)
+=======
+    styles = Gtk.Box(spacing=12, homogeneous=True)
+    box.add(styles)
+    for name, (theme, icons) in STYLES.items():
+        button = Gtk.Button(label=f'{name}   ·   {icons}')
+        button.set_tooltip_text(theme)
+        button.connect('clicked', choose, apply_style, name)
+        styles.add(button)
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     box.add(Gtk.Label(label='Wallpaper on all connected displays', xalign=0))
     grid = Gtk.Grid(row_spacing=12, column_spacing=12, column_homogeneous=True)
     box.add(grid)

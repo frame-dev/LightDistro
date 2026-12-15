@@ -6,7 +6,10 @@ param(
     [ValidatePattern('^([0-9]+\.[0-9]+(\.[0-9]+)?)?$')]
     [string] $KernelVersion = $env:KERNEL_VERSION,
     [string] $DebianImage = $env:LIGHTDISTRO_DEBIAN_IMAGE,
+<<<<<<< HEAD
     [switch] $Arm64,
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     [switch] $Wsl,
     [switch] $Both,
     [switch] $InstallWsl,
@@ -61,9 +64,12 @@ function Initialize-Wsl {
 }
 
 function Install-DockerDesktop {
+<<<<<<< HEAD
     if ($hostArch -eq 'ARM64') {
         throw 'Install Docker Desktop for Windows on Arm and start its Linux engine before retrying.'
     }
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     Write-Host 'Downloading Docker Desktop for Windows...'
     $url = 'https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe'
     $installer = Join-Path $env:TEMP "DockerDesktop-$([guid]::NewGuid()).exe"
@@ -199,6 +205,7 @@ function Invoke-WslPackage {
 
 try {
     Set-Location -LiteralPath $root
+<<<<<<< HEAD
     $hostArch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
     if ($hostArch -ne 'AMD64' -and !($Arm64 -and $hostArch -eq 'ARM64')) {
         throw 'Use build.cmd -Arm64 on Windows on Arm. The AMD64 build requires 64-bit Intel/AMD Windows.'
@@ -223,6 +230,11 @@ try {
         Write-Host "Created and verified $iso" -ForegroundColor Green
         exit 0
     }
+=======
+    if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Run this launcher on 64-bit Intel/AMD Windows.' }
+    $docker = (Get-Command docker.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+    [IO.Directory]::CreateDirectory($outputDir) | Out-Null
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     if ($Both -and ($Wsl -or $InstallWsl)) { throw 'Use -Both alone to build both images without installing.' }
     if ($Wsl -or $InstallWsl -or $Both) {
         Invoke-WslPackage

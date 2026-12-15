@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+<<<<<<< HEAD
 # Install the desktop presets with the appearance tool on both desktop images.
 set -- arc-theme yaru-theme-gtk codium
 case $(dpkg --print-architecture) in
@@ -17,6 +18,13 @@ if [ "$flavour" = lightdistro ]; then
     apt-mark manual open-vm-tools open-vm-tools-desktop xserver-xorg-video-vmware fasttrack-archive-keyring
 fi
 update-alternatives --set x-www-browser /usr/bin/chromium
+=======
+# The Fast Track keyring is installed by the normal Trixie package list.
+# Only userspace tools are needed. The custom kernel supplies the guest drivers.
+apt-get update
+apt-get install -y --no-install-recommends virtualbox-guest-utils virtualbox-guest-x11
+systemctl enable open-vm-tools.service virtualbox-guest-utils.service
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 
 systemctl enable NetworkManager bluetooth.service lightdm
 systemctl set-default graphical.target
@@ -24,7 +32,12 @@ systemctl disable systemd-networkd.service 2>/dev/null || true
 # Keep desktop tools when the offline installer removes live-only packages.
 apt-mark manual sudo initramfs-tools linux-base zsh htop fastfetch openjdk-25-jdk maven git \
     network-manager network-manager-gnome bluez blueman pipewire-audio libspa-0.2-bluetooth \
+<<<<<<< HEAD
     fonts-hack fonts-powerline fontconfig chromium chromium-sandbox codium
+=======
+    fonts-hack fonts-powerline fontconfig \
+    open-vm-tools open-vm-tools-desktop xserver-xorg-video-vmware fasttrack-archive-keyring
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 # Keep live autologin under live-config's control; installed sessions require login.
 printf 'en_US.UTF-8 UTF-8\n' > /etc/locale.gen
 locale-gen
@@ -46,7 +59,10 @@ install -Dm644 /etc/calamares/branding/lightdistro/logo.svg /usr/share/pixmaps/l
 # Check the same SVG loader used by Xfce and the greeter without an X server.
 python3 - <<'PY'
 from pathlib import Path
+<<<<<<< HEAD
 from runpy import run_path
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 import gi
 gi.require_version('GdkPixbuf', '2.0')
 from gi.repository import GdkPixbuf
@@ -54,6 +70,7 @@ from gi.repository import GdkPixbuf
 art = Path('/usr/share/backgrounds/lightdistro')
 for path in [*art.glob('*.svg'), Path('/usr/share/pixmaps/lightdistro.svg')]:
     GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 224, 126, True)
+<<<<<<< HEAD
 
 styles = run_path('/usr/local/bin/lightdistro-appearance')['STYLES']
 for theme, icons in styles.values():
@@ -62,4 +79,6 @@ for theme, icons in styles.values():
                  Path('/usr/share/icons') / icons / 'index.theme'):
         if not path.is_file():
             raise SystemExit(f'Missing appearance preset asset: {path}')
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 PY

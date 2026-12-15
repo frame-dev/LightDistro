@@ -2,6 +2,9 @@
 <channel name="xfwm4" version="1.0">
   <property name="general" type="empty">
     <property name="theme" type="string" value="Greybird-dark"/>
+<<<<<<< HEAD
     <property name="use_compositing" type="bool" value="false"/>
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
   </property>
 </channel>

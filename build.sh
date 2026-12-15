@@ -7,6 +7,7 @@ mkdir -p artifacts
 build_image() {
     docker build --build-arg "DEBIAN_IMAGE=${LIGHTDISTRO_DEBIAN_IMAGE:-debian:trixie}" "$@"
 }
+<<<<<<< HEAD
 if [[ ${1:-} == --arm64 ]]; then
     build_image --platform linux/arm64 -f builder/Dockerfile.arm64 --output type=local,dest=artifacts .
     (
@@ -20,6 +21,9 @@ if [[ ${1:-} == --arm64 ]]; then
     printf '\nCreated and verified %s/artifacts/LightDistro-arm64.iso\n' "$PWD"
     exit 0
 elif [[ ${1:-} == --wsl ]]; then
+=======
+if [[ ${1:-} == --wsl ]]; then
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     build_image --platform linux/amd64 -f builder/Dockerfile.wsl --output type=local,dest=artifacts .
     printf '\nCreated %s/artifacts/LightDistro.wsl\n' "$PWD"
     exit 0

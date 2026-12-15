@@ -14,6 +14,7 @@ unsquashfs -cat /tmp/root.squashfs etc/adduser.conf | grep -Fxq 'DSHELL=/usr/bin
 unsquashfs -cat /tmp/root.squashfs etc/default/useradd | grep -Fxq 'SHELL=/usr/bin/zsh'
 unsquashfs -cat /tmp/root.squashfs etc/skel/.zshrc | cmp - /project/config/includes.chroot/etc/skel/.zshrc
 unsquashfs -cat /tmp/root.squashfs var/lib/dpkg/status > /tmp/dpkg-status
+<<<<<<< HEAD
 printf '%s\n' arc-theme yaru-theme-gtk codium virtualbox-guest-utils virtualbox-guest-x11 > /tmp/hook-packages
 /project/scripts/check-packages.sh /tmp/dpkg-status /project/config/package-lists/*.list.chroot \
     /project/config/package-lists/*.list.chroot_live /tmp/hook-packages
@@ -27,20 +28,32 @@ codium_desktop=$(unsquashfs -cat /tmp/root.squashfs usr/share/codium/resources/a
     python3 -c 'import json, sys; print(json.load(sys.stdin)["linuxDesktopName"])')
 unsquashfs -cat /tmp/root.squashfs "usr/share/applications/${codium_desktop%.desktop}.desktop" |
     grep -Fx 'Name=VSCodium' >/dev/null
+=======
+printf '%s\n' virtualbox-guest-utils virtualbox-guest-x11 > /tmp/guest-packages
+/project/scripts/check-packages.sh /tmp/dpkg-status /project/config/package-lists/*.list.chroot \
+    /project/config/package-lists/*.list.chroot_live /tmp/guest-packages
+unsquashfs -cat /tmp/root.squashfs etc/ssl/certs/ca-certificates.crt | grep "BEGIN CERTIFICATE" >/dev/null
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 unsquashfs -ll /tmp/root.squashfs > /tmp/files
 for required in usr/bin/calamares usr/bin/pkexec usr/sbin/grub-install \
     usr/bin/zsh etc/skel/.zshrc usr/bin/htop usr/bin/git usr/bin/mvn usr/bin/javac \
     usr/bin/fastfetch usr/bin/nmcli usr/bin/blueman-manager usr/sbin/rfkill \
+<<<<<<< HEAD
     usr/bin/chromium usr/bin/codium usr/share/applications/chromium.desktop \
     usr/lib/chromium/chrome-sandbox usr/lib/firmware/radeon/PALM_me.bin usr/lib/firmware/radeon/PALM_pfp.bin \
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     usr/local/bin/lightdistro-hardware usr/local/bin/lightdistro-appearance \
     usr/share/applications/lightdistro-hardware.desktop usr/share/applications/lightdistro-appearance.desktop \
     etc/xdg/autostart/lightdistro-background.desktop etc/lightdm/lightdm-gtk-greeter.conf \
     usr/share/pixmaps/lightdistro.svg usr/share/backgrounds/lightdistro/alpine-moon.svg \
     usr/share/backgrounds/lightdistro/amber-dunes.svg usr/share/backgrounds/lightdistro/polar-silk.svg \
     usr/share/themes/Greybird-dark/gtk-3.0/gtk.css usr/share/themes/Greybird/gtk-3.0/gtk.css \
+<<<<<<< HEAD
     usr/share/themes/Arc-Dark/xfwm4/themerc usr/share/themes/Arc/xfwm4/themerc \
     usr/share/themes/Yaru-dark/xfwm4/themerc usr/share/themes/Yaru/xfwm4/themerc \
+=======
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     usr/share/icons/Papirus-Dark/index.theme usr/share/icons/Papirus-Light/index.theme \
     usr/share/fonts/opentype/PowerlineSymbols.otf usr/share/fonts/truetype/hack/Hack-Regular.ttf \
     etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml \
@@ -63,18 +76,26 @@ version=$(python3 -c 'import json; print(json.load(open("kernel-source.json"))["
 release="$version-lightdistro"
 # Verify the kernel shipped to the installed system and the one the live DVD boots.
 unsquashfs -cat /tmp/root.squashfs "boot/config-$release" > /tmp/installed.config
+<<<<<<< HEAD
 for feature in CPU_SUP_AMD BLK_DEV_SD FUSION FUSION_SPI FUSION_SAS VMWARE_PVSCSI SATA_AHCI BLK_DEV_NVME; do
+=======
+for feature in BLK_DEV_SD FUSION FUSION_SPI FUSION_SAS VMWARE_PVSCSI SATA_AHCI BLK_DEV_NVME; do
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     grep -Fxq "CONFIG_${feature}=y" /tmp/installed.config || {
         echo "ISO kernel lacks built-in CONFIG_${feature}. Rebuild the kernel and ISO." >&2
         exit 1
     }
 done
+<<<<<<< HEAD
 if grep -Fxq 'CONFIG_X86_NATIVE_CPU=y' /tmp/installed.config; then
     echo 'ISO kernel uses the build host CPU target.' >&2
     exit 1
 fi
 for feature in DRM_RADEON MOUSE_PS2 SERIO_I8042 ATH9K BRCMSMAC RT2800PCI \
     RFKILL IWLWIFI ATH11K_PCI BRCMFMAC_PCIE RTW89_8852BE MT76x2E MT7921U \
+=======
+for feature in RFKILL IWLWIFI ATH11K_PCI BRCMFMAC_PCIE RTW89_8852BE MT76x2E MT7921U \
+>>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     BT_HCIBTUSB BT_HCIBTUSB_MTK BT_HCIBTUSB_RTL BT_HCIBTUSB_BCM UHID USB_RTL8152 USB_VIDEO_CLASS; do
     grep -Eq "^CONFIG_${feature}=[ym]$" /tmp/installed.config || {
         echo "ISO kernel lacks CONFIG_${feature}. Rebuild the kernel and ISO." >&2
