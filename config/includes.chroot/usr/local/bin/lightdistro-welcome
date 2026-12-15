@@ -12,8 +12,8 @@ class Welcome(Gtk.Window):
         self.set_default_size(620, 440)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.connect('destroy', Gtk.main_quit)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
-        box.set_border_width(36)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        box.set_border_width(24)
         self.add(box)
         title = Gtk.Label()
         title.set_markup('<span size="26000" weight="bold">A lighter place to start.</span>')
@@ -25,6 +25,8 @@ class Welcome(Gtk.Window):
         for text, command in [
             ('Install LightDistro…', ['/usr/local/bin/install-lightdistro']),
             ('Connect to Wi-Fi / network', ['nm-connection-editor']),
+            ('Check hardware and Bluetooth', ['/usr/local/bin/lightdistro-hardware']),
+            ('Themes and wallpapers', ['/usr/local/bin/lightdistro-appearance']),
             ('Open the web browser', ['firefox-esr']),
         ]:
             button = Gtk.Button(label=text)

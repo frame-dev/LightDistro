@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+echo 'Welcome to LightDistro for WSL 2.'
+dbus-uuidgen --ensure
+
+# Resume a first launch interrupted between account creation and passwd.
+if entry=$(getent passwd 1000); then
+    username=${entry%%:*}
+else
+    while true; do
+        read -r -p 'Choose a Linux username: ' username
+        if [[ $username =~ ^[a-z][a-z0-9_-]{0,31}$ ]] &&
+           ! getent passwd "$username" >/dev/null && ! getent group "$username" >/dev/null; then
+            break
+        fi
+        echo 'Use an available name starting with a lowercase letter (a-z, 0-9, _ or -, up to 32 characters).'
+    done
+    useradd --uid 1000 --user-group --create-home --shell /usr/bin/zsh --groups sudo "$username"
+fi
+if [[ $(passwd -S "$username" | cut -d ' ' -f 2) != P ]]; then
+    echo 'Choose a password for sudo. Typed passwords are hidden.'
+    passwd "$username"
+fi
+echo "Ready. Start LightDistro again from Windows with wsl -d LightDistro."

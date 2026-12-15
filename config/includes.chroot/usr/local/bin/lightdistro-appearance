@@ -1,0 +1,103 @@
+#!/usr/bin/python3
+"""Per-user Xfce styles and wallpapers. Leave LightDM settings to its editor."""
+from pathlib import Path
+import subprocess
+import sys
+
+BACKGROUNDS = Path('/usr/share/backgrounds/lightdistro')
+ARTWORK = {
+    'Alpine Moon': 'alpine-moon.svg',
+    'Amber Dunes': 'amber-dunes.svg',
+    'Polar Silk': 'polar-silk.svg',
+    'LightDistro Classic': 'wallpaper.svg',
+}
+STYLES = {
+    'Dark': ('Greybird-dark', 'Papirus-Dark'),
+    'Light': ('Greybird', 'Papirus-Light'),
+    'Arc Dark': ('Arc-Dark', 'Papirus-Dark'),
+    'Arc Light': ('Arc', 'Papirus-Light'),
+    'Yaru Dark': ('Yaru-dark', 'Papirus-Dark'),
+    'Yaru Light': ('Yaru', 'Papirus-Light'),
+}
+
+
+def set_property(channel, key, value):
+    subprocess.run(['xfconf-query', '-c', channel, '-p', key, '-n',
+                    '-t', 'string', '-s', value], check=True)
+
+
+def apply_style(name):
+    theme, icons = STYLES[name]
+    set_property('xsettings', '/Net/ThemeName', theme)
+    set_property('xsettings', '/Net/IconThemeName', icons)
+    set_property('xfwm4', '/general/theme', theme)
+
+
+def active_outputs():
+    # Xfce 4.20 uses connector names such as eDP-1 and Virtual-1.
+    output = subprocess.check_output(['xrandr', '--listactivemonitors'], text=True)
+    return [line.split()[-1] for line in output.splitlines()[1:] if line.strip()]
+
+
+def apply_background(name, initialize=False):
+    outputs = active_outputs()
+    if not outputs:
+        raise RuntimeError('No active displays found.')
+    image = str(BACKGROUNDS / ARTWORK[name])
+    channel = 'xfce4-desktop'
+    for connector in outputs:
+        key = f'/backdrop/screen0/monitor{connector}/workspace0/last-image'
+        if initialize:
+            current = subprocess.run(['xfconf-query', '-c', channel, '-p', key],
+                                     capture_output=True)
+            if current.returncode == 0:
+                continue
+        set_property(channel, key, image)
+
+
+def main():
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import GdkPixbuf, Gtk
+
+    window = Gtk.Window(title='LightDistro Appearance')
+    window.connect('destroy', Gtk.main_quit)
+    window.set_position(Gtk.WindowPosition.CENTER)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=20)
+    window.add(box)
+    status = Gtk.Label(label='Changes apply to your account.', xalign=0, wrap=True)
+
+    def choose(_button, action, name):
+        try:
+            action(name)
+            status.set_text(f'Applied {name}.')
+        except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+            status.set_text(f'Could not apply {name}. {error}')
+
+    box.add(Gtk.Label(label='Windows and icons', xalign=0))
+    styles = Gtk.Grid(row_spacing=6, column_spacing=12, column_homogeneous=True)
+    box.add(styles)
+    for index, (name, (theme, icons)) in enumerate(STYLES.items()):
+        button = Gtk.Button(label=name)
+        button.set_tooltip_text(f'{theme} · {icons}')
+        button.connect('clicked', choose, apply_style, name)
+        styles.attach(button, index % 2, index // 2, 1, 1)
+    box.add(Gtk.Label(label='Wallpaper on all connected displays', xalign=0))
+    grid = Gtk.Grid(row_spacing=12, column_spacing=12, column_homogeneous=True)
+    box.add(grid)
+    for index, (name, filename) in enumerate(ARTWORK.items()):
+        preview = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(BACKGROUNDS / filename), 224, 126, True)
+        button = Gtk.Button(label=name, image=Gtk.Image.new_from_pixbuf(preview),
+                            image_position=Gtk.PositionType.TOP, always_show_image=True)
+        button.connect('clicked', choose, apply_background, name)
+        grid.attach(button, index % 2, index // 2, 1, 1)
+    box.add(status)
+    window.show_all()
+    Gtk.main()
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--initialize']:
+        apply_background('Alpine Moon', initialize=True)
+    else:
+        main()

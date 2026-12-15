@@ -1,37 +1,65 @@
 #!/bin/sh
 set -eu
-# Keep distro identity independent of Debian's packaged /usr/lib/os-release.
-rm -f /etc/os-release
-cat > /etc/os-release <<'OS'
-PRETTY_NAME="LightDistro 1.0"
-NAME="LightDistro"
-VERSION_ID="1.0"
-VERSION="1.0 (Feather)"
-ID=lightdistro
-ID_LIKE=debian
-DEBIAN_CODENAME=trixie
-OS
-printf 'LightDistro 1.0 \\n \\l\n' > /etc/issue
-systemctl enable NetworkManager lightdm
+# Install the desktop presets with the appearance tool on both desktop images.
+set -- arc-theme yaru-theme-gtk codium
+case $(dpkg --print-architecture) in
+    amd64)
+        set -- "$@" virtualbox-guest-utils virtualbox-guest-x11
+        flavour=lightdistro
+        ;;
+    arm64) flavour=-arm64 ;;
+    *) echo "Unsupported LightDistro architecture" >&2; exit 1 ;;
+esac
+apt-get -o APT::Update::Error-Mode=any update
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$@"
+if [ "$flavour" = lightdistro ]; then
+    systemctl enable open-vm-tools.service virtualbox-guest-utils.service
+    apt-mark manual open-vm-tools open-vm-tools-desktop xserver-xorg-video-vmware fasttrack-archive-keyring
+fi
+update-alternatives --set x-www-browser /usr/bin/chromium
+
+systemctl enable NetworkManager bluetooth.service lightdm
 systemctl set-default graphical.target
 systemctl disable systemd-networkd.service 2>/dev/null || true
-# Mark sudo explicitly installed so offline installer cleanup cannot autoremove it.
-apt-mark manual sudo initramfs-tools linux-base
+# Keep desktop tools when the offline installer removes live-only packages.
+apt-mark manual sudo initramfs-tools linux-base zsh htop fastfetch openjdk-25-jdk maven git \
+    network-manager network-manager-gnome bluez blueman pipewire-audio libspa-0.2-bluetooth \
+    fonts-hack fonts-powerline fontconfig chromium chromium-sandbox codium
 # Keep live autologin under live-config's control; installed sessions require login.
 printf 'en_US.UTF-8 UTF-8\n' > /etc/locale.gen
 locale-gen
 # A custom kernel can be configured before initramfs-tools in a fresh chroot.
 # Triggers only update existing images, so explicitly create the first one.
-for image in /boot/vmlinuz-*lightdistro; do
+for image in /boot/vmlinuz-*"$flavour"; do
+    test -s "$image"
     release=${image#/boot/vmlinuz-}
     if [ ! -f "/boot/initrd.img-$release" ]; then
         update-initramfs -c -k "$release"
     fi
+    test -s "/boot/initrd.img-$release"
 done
-# Fail the image build rather than ship an unbootable custom kernel.
-test -n "$(find /boot -name 'vmlinuz-*lightdistro' -print -quit)"
-test -n "$(find /boot -name 'initrd.img-*lightdistro' -print -quit)"
 rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
 rm -f /usr/share/applications/calamares-install-debian.desktop
 mkdir -p /usr/share/images/desktop-base
-update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background /usr/share/backgrounds/lightdistro/wallpaper.svg 90
+update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background /usr/share/backgrounds/lightdistro/alpine-moon.svg 90
+install -Dm644 /etc/calamares/branding/lightdistro/logo.svg /usr/share/pixmaps/lightdistro.svg
+# Check the same SVG loader used by Xfce and the greeter without an X server.
+python3 - <<'PY'
+from pathlib import Path
+from runpy import run_path
+import gi
+gi.require_version('GdkPixbuf', '2.0')
+from gi.repository import GdkPixbuf
+
+art = Path('/usr/share/backgrounds/lightdistro')
+for path in [*art.glob('*.svg'), Path('/usr/share/pixmaps/lightdistro.svg')]:
+    GdkPixbuf.Pixbuf.new_from_file_at_scale(str(path), 224, 126, True)
+
+styles = run_path('/usr/local/bin/lightdistro-appearance')['STYLES']
+for theme, icons in styles.values():
+    for path in (Path('/usr/share/themes') / theme / 'gtk-3.0/gtk.css',
+                 Path('/usr/share/themes') / theme / 'xfwm4/themerc',
+                 Path('/usr/share/icons') / icons / 'index.theme'):
+        if not path.is_file():
+            raise SystemExit(f'Missing appearance preset asset: {path}')
+PY

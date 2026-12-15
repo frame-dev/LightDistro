@@ -1,0 +1,27 @@
+ARG DEBIAN_IMAGE=debian:trixie
+FROM ${DEBIAN_IMAGE} AS desktop
+ENV DEBIAN_FRONTEND=noninteractive
+COPY config/package-lists/ /tmp/lists/
+COPY builder/arm64/packages.awk /tmp/packages.awk
+RUN test "$(dpkg --print-architecture)" = arm64 && \
+    sed -i 's/\r$//' /tmp/packages.awk && \
+    awk -f /tmp/packages.awk /tmp/lists/*.list.chroot /tmp/lists/*.list.chroot_live > /tmp/arm64.list && \
+    apt-get update && xargs -a /tmp/arm64.list apt-get install -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/* /tmp/lists /tmp/packages.awk
+
+COPY config/includes.chroot/ /tmp/overlay/
+COPY config/hooks/live/*.hook.chroot /tmp/hooks/
+COPY scripts/check-packages.sh builder/arm64/setup.sh /tmp/
+RUN sed -i 's/\r$//' /tmp/*.sh /tmp/hooks/*.hook.chroot && bash /tmp/setup.sh
+
+# Keep ISO assembly and compression native even on x86 Docker hosts.
+FROM --platform=$BUILDPLATFORM ${DEBIAN_IMAGE} AS pack
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    grub-common grub2-common dosfstools mtools squashfs-tools xorriso file \
+    && rm -rf /var/lib/apt/lists/*
+COPY builder/arm64/pack.sh builder/arm64/grub.cfg /build/
+RUN --mount=type=bind,from=desktop,source=/,target=/rootfs \
+    sed -i 's/\r$//' /build/* && bash /build/pack.sh
+
+FROM scratch
+COPY --from=pack /out/ /

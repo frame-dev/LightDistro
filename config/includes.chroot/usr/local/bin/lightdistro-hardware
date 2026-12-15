@@ -1,0 +1,83 @@
+#!/usr/bin/python3
+"""Read local device status without elevated privileges or network scans."""
+import os
+import subprocess
+from threading import Thread
+
+PAGES = {
+    'Overview': [('System', ['fastfetch', '--logo', 'none', '--pipe', 'true',
+                             '--structure', 'os:kernel:uptime:cpu:gpu:memory:disk'])],
+    'Network': [('Interfaces', ['nmcli', '-c', 'no', '-f', 'DEVICE,TYPE,STATE', 'device', 'status']),
+                ('Radios', ['nmcli', '-c', 'no', 'radio']),
+                ('Wireless and Bluetooth blocks', ['/usr/sbin/rfkill', 'list'])],
+    'Disks': [('Storage devices', ['lsblk', '-d', '-e', '7', '-o', 'NAME,TYPE,SIZE,MODEL,TRAN'])],
+    'PCI and USB': [('PCI devices and drivers', ['lspci', '-nnk']), ('USB devices', ['lsusb'])],
+    'Audio': [('Playback', ['aplay', '-l']), ('Recording', ['arecord', '-l'])],
+}
+
+
+def report(commands):
+    sections = []
+    for title, args in commands:
+        try:
+            result = subprocess.run(args, capture_output=True, text=True, errors='replace',
+                                    timeout=6, env={**os.environ, 'NO_COLOR': '1'})
+            output = result.stdout.strip() or result.stderr.strip()
+            if not output:
+                output = 'No devices reported.' if not result.returncode else 'Unavailable.'
+        except (OSError, subprocess.TimeoutExpired) as error:
+            output = str(error)
+        sections.append(f'{title}\n{output}')
+    return '\n\n'.join(sections)
+
+
+def main():
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import GLib, Gtk
+
+    window = Gtk.Window(title='LightDistro Hardware')
+    window.set_default_size(720, 460)
+    window.connect('destroy', Gtk.main_quit)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, border_width=12)
+    window.add(box)
+    tabs = Gtk.Notebook()
+    box.pack_start(tabs, True, True, 0)
+    buffers = []
+    for title in PAGES:
+        scroll = Gtk.ScrolledWindow()
+        view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
+                            left_margin=14, top_margin=14, bottom_margin=14)
+        scroll.add(view)
+        tabs.append_page(scroll, Gtk.Label(label=title))
+        buffers.append(view.get_buffer())
+
+    actions = Gtk.Box(spacing=8)
+    box.pack_start(actions, False, False, 0)
+    for label, command in [('Network', 'nm-connection-editor'), ('Bluetooth', 'blueman-manager'),
+                           ('Sound', 'pavucontrol')]:
+        button = Gtk.Button(label=label)
+        button.connect('clicked', lambda _, cmd: subprocess.Popen([cmd]), command)
+        actions.pack_start(button, False, False, 0)
+    refresh = Gtk.Button(label='Refresh')
+    actions.pack_end(refresh, False, False, 0)
+
+    def collect():
+        for buffer, commands in zip(buffers, PAGES.values()):
+            GLib.idle_add(buffer.set_text, report(commands))
+        GLib.idle_add(refresh.set_sensitive, True)
+
+    def reload_pages(_button):
+        refresh.set_sensitive(False)
+        for buffer in buffers:
+            buffer.set_text('Checking devices…')
+        Thread(target=collect, daemon=True).start()
+
+    refresh.connect('clicked', reload_pages)
+    window.show_all()
+    reload_pages(refresh)
+    Gtk.main()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,7 @@
+Package: virtualbox-guest-utils virtualbox-guest-x11
+Pin: origin fasttrack.debian.net
+Pin-Priority: 500
+
+Package: *
+Pin: origin fasttrack.debian.net
+Pin-Priority: -1

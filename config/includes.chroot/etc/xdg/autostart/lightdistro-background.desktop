@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=LightDistro Display Defaults
+Exec=/usr/local/bin/lightdistro-appearance --initialize
+OnlyShowIn=XFCE;
+NoDisplay=true
+Terminal=false

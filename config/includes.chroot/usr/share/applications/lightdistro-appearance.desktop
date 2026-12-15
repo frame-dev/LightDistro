@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=LightDistro Appearance
+Comment=Switch light and dark themes, icons and desktop wallpapers
+Exec=/usr/local/bin/lightdistro-appearance
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;

@@ -29,6 +29,8 @@ def run():
         f'deb https://deb.debian.org/debian trixie-updates {sources}\n'
         f'deb https://security.debian.org/debian-security trixie-security {sources}\n')
     for path in (root / 'etc/apt/sources.list.d').glob('*'):
+        if path.name in ('lightdistro-virtualbox.sources', 'lightdistro-vscodium.sources'):
+            continue
         if path.suffix in ('.list', '.sources'):
             path.unlink()
     return None

@@ -1,0 +1,7 @@
+Package: codium
+Pin: origin repo.vscodium.dev
+Pin-Priority: 500
+
+Package: *
+Pin: origin repo.vscodium.dev
+Pin-Priority: -1

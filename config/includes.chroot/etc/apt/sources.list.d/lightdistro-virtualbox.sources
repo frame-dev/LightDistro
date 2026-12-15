@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://fasttrack.debian.net/debian-fasttrack
+Suites: trixie-fasttrack
+Components: contrib
+Signed-By: /usr/share/keyrings/fasttrack-archive-keyring.gpg
