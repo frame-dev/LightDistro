@@ -18,7 +18,11 @@ RUN sed -i 's/\r$//' /tmp/setup-base /etc/skel/.zshrc /etc/wsl*.conf /usr/local/
     sh /tmp/setup-base && rm /tmp/setup-base && \
     bash -n /usr/local/sbin/lightdistro-first-run && ! getent passwd 1000 && \
     getent group sudo && \
-    rm -f /etc/machine-id /var/lib/dbus/machine-id
+    rm -f /etc/machine-id /var/lib/dbus/machine-id && \
+    install -m 0644 /dev/null /etc/machine-id && \
+    ln -s /etc/machine-id /var/lib/dbus/machine-id
+# An empty machine-id lets systemd generate an ID without its console wizard.
+# WSL's first-run command handles user setup.
 
 # Pack the stopped root filesystem so no builder mounts or runtime files leak in.
 FROM ${DEBIAN_IMAGE} AS pack
@@ -36,7 +40,8 @@ RUN --mount=type=bind,from=distro,source=/,target=/rootfs \
         usr/local/share/oh-my-zsh/oh-my-zsh.sh usr/local/share/oh-my-zsh/themes/simple.zsh-theme \
         usr/local/share/oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh \
         usr/local/share/oh-my-zsh/custom/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh && \
-    tar -xzf LightDistro.wsl -C /verify etc/skel/.zshrc var/lib/dpkg/status && \
+    tar -xzf LightDistro.wsl -C /verify etc/skel/.zshrc etc/machine-id var/lib/dpkg/status && \
+    test -f /verify/etc/machine-id && test ! -s /verify/etc/machine-id && \
     cmp /verify/.zshrc /verify/etc/skel/.zshrc && \
     sh /verify/check-packages.sh /verify/var/lib/dpkg/status /verify/common.list.chroot && \
     sha256sum LightDistro.wsl > LightDistro.wsl.sha256

@@ -4,13 +4,20 @@ A Debian 13 (Trixie) desktop with Xfce and the Calamares graphical installer. Th
 
 ## ARM64 ISO for Apple Silicon and Windows on Arm
 
-Use an ARM64 UEFI virtual machine. On Apple Silicon, use **Virtualize → Linux** in
-[UTM](https://docs.getutm.app/guides/debian/) with the ARM64 ISO. On Windows on Arm,
-use a hypervisor that supports ARM64 Linux guests and UEFI. Give the VM 4 GB of
-memory, two CPUs and an empty 30 GB virtual disk. Attach the ISO as an optical
-drive and disable Secure Boot in that VM. Choose **Live desktop and installer**.
-For a permanent installation, open **Install LightDistro**, select only the empty
-virtual disk, then eject the ISO when the installation finishes.
+Use `artifacts/LightDistro-arm64.iso` with an ARM64 UEFI virtual machine. On an
+Apple silicon Mac (M1 or later), use Parallels Desktop or **Virtualize → Linux**
+in [UTM](https://docs.getutm.app/guides/debian/). On Windows on Arm, use a
+hypervisor that supports ARM64 Linux guests and UEFI.
+
+### Install in Parallels Desktop on an M-series Mac
+
+1. In Parallels, choose **File → New → Install Windows, Linux, or macOS from an image file** and select `LightDistro-arm64.iso`. If asked to choose an operating system manually, choose Linux. [Parallels Debian installation guide](https://kb.parallels.com/en/124110)
+2. Give the VM two CPUs, 4 GB of RAM and a new 30 GB virtual disk. Attach the ISO as the virtual CD/DVD and turn off Secure Boot for the VM if it is enabled.
+3. Choose **Live desktop and installer** in the LightDistro boot menu. If the desktop stays blank, try **Basic graphics**.
+4. Open **Install LightDistro** and select the new virtual disk. Eject the ISO after installation and restart from the virtual disk.
+
+For other ARM64 hypervisors, use the same CPU, memory, disk and optical media
+settings.
 
 This is an experimental VM image. Direct boot on an Apple Silicon Mac requires
 an [Apple-specific boot chain](https://asahilinux.org/docs/sw/tethered-boot/).

@@ -59,3 +59,12 @@ your account persists and the setup prompt does not repeat.
 `./scripts/test-vm.sh bios` starts an isolated VM with a new disk. `./scripts/test-vm.sh uefi` uses OVMF; set `OVMF_CODE` and `OVMF_VARS` if automatic discovery cannot find the firmware. macOS/ARM uses emulation and is slower. The VM script reuses only its own named virtual disk; use a different `VM_NAME` for a new test. It never selects a host disk.
 
 `./scripts/test-vm.sh hp655` uses legacy BIOS, 2 GiB of RAM, a SATA disk and an older AMD CPU model with SSSE3 and SSE4a. In the live session, open Xfce's Web Browser launcher and VSCodium, and check that `xdg-mime query default x-scheme-handler/https` returns `chromium.desktop`. Repeat after an offline install. Try the live USB on a physical HP 655 to validate its Radeon graphics, Wi-Fi, sound and suspend.
+
+## Parallels Desktop on Apple silicon
+
+Use `LightDistro-arm64.iso` in a new ARM Linux VM with UEFI, two CPUs, 4 GB
+of RAM and an empty 30 GB disk. Check that the optical image starts the Xfce
+live session and that Calamares sees the virtual hard disk. Complete an
+offline installation, disconnect the ISO, and check that the VM boots from
+its own disk. Verify networking, display and input using the default VM
+hardware.

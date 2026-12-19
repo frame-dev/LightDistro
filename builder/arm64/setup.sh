@@ -10,12 +10,12 @@ chmod 755 usr/local/bin/* etc/skel/Desktop/install-lightdistro.desktop
 cp -a . /
 cd /
 
-# Include storage transports for optical media and VM disks even when the
-# build host uses another architecture. Only add drivers present as modules.
+# Include storage transports for optical media and VM disks, including
+# SATA optical drives in Parallels. Only add drivers present as modules.
 images=(/boot/vmlinuz-*-arm64)
 [[ ${#images[@]} == 1 && -s ${images[0]} ]]
 version=${images[0]#/boot/vmlinuz-}
-for driver in virtio_pci virtio_mmio virtio_blk virtio_scsi scsi_mod sd_mod sr_mod \
+for driver in ahci virtio_pci virtio_mmio virtio_blk virtio_scsi scsi_mod sd_mod sr_mod \
               hv_vmbus hv_storvsc hv_netvsc hid_hyperv iso9660 isofs squashfs overlay loop \
               xhci_pci usb_storage uas nvme; do
     if modinfo -k "$version" -F filename "$driver" 2>/dev/null | grep -q '^/'; then
@@ -28,6 +28,7 @@ update-initramfs -u -k "$version"
 lsinitramfs "/boot/initrd.img-$version" > /tmp/initrd.files
 grep -Fx 'scripts/live' /tmp/initrd.files
 grep -Eq '/virtio_blk\.ko(\.|$)' /tmp/initrd.files || grep -Fx 'CONFIG_VIRTIO_BLK=y' "/boot/config-$version"
+grep -Eq '/ahci\.ko(\.|$)' /tmp/initrd.files || grep -Fx 'CONFIG_SATA_AHCI=y' "/boot/config-$version"
 sh /tmp/check-packages.sh /var/lib/dpkg/status /tmp/arm64.list
 test -x /usr/bin/chromium
 test -x /usr/bin/codium
