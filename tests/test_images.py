@@ -27,7 +27,6 @@ class ImageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_debian_base_is_configurable_in_every_stage(self):
-<<<<<<< HEAD
         for filename in ('Dockerfile.wsl', 'Dockerfile.kernel', 'Dockerfile', 'Dockerfile.arm64'):
             lines = (ROOT / 'builder' / filename).read_text().splitlines()
             self.assertEqual(lines[0], 'ARG DEBIAN_IMAGE=debian:trixie')
@@ -83,15 +82,6 @@ class ImageTests(unittest.TestCase):
             ('grub-pc', 'open-vm-tools', 'firmware-', 'xserver-xorg-video-vmware')) for pkg in packages))
 
     @unittest.skipUnless(os.name == 'nt', 'Windows launcher')
-=======
-        for filename in ('Dockerfile.wsl', 'Dockerfile.kernel', 'Dockerfile'):
-            lines = (ROOT / 'builder' / filename).read_text().splitlines()
-            self.assertEqual(lines[0], 'ARG DEBIAN_IMAGE=debian:trixie')
-            bases = [line.split()[1] for line in lines if line.startswith('FROM ')]
-            self.assertEqual(set(bases) - {'scratch'}, {'${DEBIAN_IMAGE}'})
-
-    @unittest.skipUnless(os.name == 'nt', 'Windows launcher')
->>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
     def test_only_retry_docker_hub_rate_limits(self):
         # Use a fake CLI to exercise Windows PowerShell's native stderr handling.
         launcher = (ROOT / 'scripts/build-windows.ps1').read_text()

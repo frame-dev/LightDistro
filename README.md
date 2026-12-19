@@ -44,11 +44,8 @@ Installation copies the complete desktop from the USB and does not need an Inter
 
 Both legacy BIOS and x86-64 UEFI boot are intended. Start the USB in the same firmware mode you intend to use for the installed system. Use the installer's manual partitioning only if you understand the existing disk layout. Back up files before changing partitions.
 
-<<<<<<< HEAD
 The same AMD64 image targets older AMD laptops such as the HP 655 with an E-300, E1-1200 or E2-1800 APU. It uses a generic x86-64 kernel with the legacy Radeon driver and firmware. Xfce starts with window compositing off to reduce GPU load. You can turn it on in Window Manager Tweaks. Boot the live USB first to check graphics and Wi-Fi on your laptop, since HP shipped several wireless adapters.
 
-=======
->>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 ## Run LightDistro in WSL 2
 
 Double-click **`install-wsl.cmd`** on 64-bit Intel/AMD Windows. It checks WSL,
@@ -158,19 +155,11 @@ The kernel work volume is `lightdistro-kernel`; the live image work volume is `l
 
 ## Desktop and maintenance
 
-<<<<<<< HEAD
 The Xfce desktop includes Thunar, Mousepad, Chromium, VSCodium, NetworkManager, PipeWire, Bluetooth and Synaptic. Chromium is the default browser. VSCodium is available offline from the application menu and receives updates through its signed APT repository after installation. Bash remains available for scripts. **Fastfetch, htop, OpenJDK 25 JDK, Maven and Git** are preinstalled and available offline. Run `fastfetch` for a system summary.
 
 ### Themes, icons and login
 
 Open **LightDistro Appearance** from the applications menu or the live welcome window. Greybird, Arc and Yaru each have a dark and light preset with matching Papirus icons and Xfce window borders. All six presets are available offline. Use Xfce's Appearance settings to mix individual themes and icon sets.
-=======
-The Xfce desktop includes Thunar, Mousepad, Firefox ESR, NetworkManager, PipeWire, Bluetooth and Synaptic. Bash remains available for scripts. **Fastfetch, htop, OpenJDK 25 JDK, Maven and Git** are preinstalled and available offline. Run `fastfetch` for a system summary.
-
-### Themes, icons and login
-
-Open **LightDistro Appearance** from the applications menu or the live welcome window. Dark pairs Greybird-dark with Papirus-Dark icons. Light pairs Greybird with Papirus-Light. Each preset also changes Xfce window borders. Use Xfce's Appearance settings to mix individual themes and icon sets.
->>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 
 Pick **Alpine Moon**, **Amber Dunes**, **Polar Silk** or **LightDistro Classic** separately. The selection applies to all connected displays on the default shared workspace background. Signing in again preserves your selection. New displays start with Alpine Moon.
 

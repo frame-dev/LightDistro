@@ -29,13 +29,8 @@ def run():
         f'deb https://deb.debian.org/debian trixie-updates {sources}\n'
         f'deb https://security.debian.org/debian-security trixie-security {sources}\n')
     for path in (root / 'etc/apt/sources.list.d').glob('*'):
-<<<<<<< HEAD
         if path.name in ('lightdistro-virtualbox.sources', 'lightdistro-vscodium.sources'):
             continue
-=======
-        if path.name == 'lightdistro-virtualbox.sources':
-            continue  # Keep the signed update source for the installed guest tools.
->>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
         if path.suffix in ('.list', '.sources'):
             path.unlink()
     return None

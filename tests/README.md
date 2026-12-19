@@ -40,11 +40,7 @@ On QEMU, both services should stay inactive.
 
 ## Desktop appearance and devices
 
-<<<<<<< HEAD
 1. On the live desktop, open LightDistro Appearance. Check all four previews and apply each wallpaper. Try both variants of Greybird, Arc and Yaru. Verify icon, window border and GTK style changes while the wallpaper stays selected.
-=======
-1. On the live desktop, open LightDistro Appearance. Check all four previews and apply each wallpaper. Switch Dark and Light and verify icon, window border and GTK style changes while the wallpaper stays selected.
->>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 2. After installation, check the Alpine Moon greeter, clock, keyboard layout and power controls. Sign in, switch wallpapers, sign out and back in. Check that the selected desktop wallpaper persists and the greeter stays separate.
 3. Open LightDistro Hardware, check the virtual disk model and controller, and refresh the tabs. With no Bluetooth adapter attached, confirm the other tabs still work.
 4. On supported hardware or with spare USB adapters passed to a guest, connect to Wi-Fi, pair headphones, select them in Sound and play audio. Test reconnecting after suspend. Verify Ethernet, an SD card and a UVC webcam where available.

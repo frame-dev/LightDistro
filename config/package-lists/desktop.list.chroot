@@ -1,11 +1,8 @@
 # Small desktop; no office suite or full desktop task metapackage.
 xorg
 xfce4
-<<<<<<< HEAD
 libgl1-mesa-dri
 xserver-xorg-video-radeon
-=======
->>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 # VMware and VirtualBox guests. The chroot hook installs the two Fast Track packages.
 open-vm-tools
 open-vm-tools-desktop
@@ -40,12 +37,8 @@ alsa-utils
 pavucontrol
 xfce4-power-manager
 xfce4-power-manager-plugins
-<<<<<<< HEAD
 chromium
 chromium-sandbox
-=======
-firefox-esr
->>>>>>> a691b805772ff452dffef4b62eca037d982ded6b
 ristretto
 thunar-archive-plugin
 file-roller
